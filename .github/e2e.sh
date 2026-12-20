@@ -86,12 +86,15 @@ kept=$(ssh "$HOST" ls -1 "/srv/$APP/releases" | wc -l)
 [ "$kept" -eq 2 ] || fail "expected 2 kept releases, got $kept"
 
 say "a release that cannot pass its health check rolls itself back"
+# Reset the start counter between scenarios so earlier deploys cannot block rollback.
+sudo systemctl reset-failed "$APP.service"
 make_artifact broken
 if "$SLIPWAY" deploy; then fail "broken deploy was reported as success"; fi
 [ "$(served)" = "v3" ] || fail "expected v3 after auto-rollback, got '$(served)'"
 sudo systemctl is-active --quiet "$APP" || fail "unit is not active after auto-rollback"
 
 say "secrets in env-file mode reach the process environment"
+sudo systemctl reset-failed "$APP.service"
 cat >> slipway.toml <<TOML
 
 [secrets]
