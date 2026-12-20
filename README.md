@@ -212,4 +212,4 @@ by the service user; `encrypted-credential` removes even that.
 
 ## License
 
-MIT
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)
